@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kirim Undangan</title>
+<style>
+ body{margin:0;padding:24px 16px;background:#07152d;color:#eef4ff;font:16px/1.6 system-ui,sans-serif}
+ main{max-width:560px;margin:auto}
+ h1{color:#d7bd83;font-family:Georgia,serif}
+ textarea{box-sizing:border-box;width:100%;padding:12px;border-radius:10px;border:1px solid #456;background:#0c1f3d;color:#fff;font:inherit}
+ button,a{display:inline-block;margin:6px 6px 0 0;padding:8px 16px;border:1px solid #d7bd83;border-radius:30px;background:none;color:#fff;font:inherit;text-decoration:none;cursor:pointer}
+ article{margin-top:12px;padding:12px;border:1px solid #345;border-radius:12px;overflow-wrap:anywhere}
+ small{display:block;color:#9fb2d0}
+</style>
+</head>
+<body>
+<main>
+ <h1>Kirim Undangan</h1>
+ <label for="nama">Daftar nama tamu (satu nama per baris)</label>
+ <textarea id="nama" rows="7" placeholder="Budi Santoso&#10;Siti &amp; Keluarga"></textarea>
+ <button id="buat">Buat Link</button>
+ <div id="hasil" aria-live="polite"></div>
+</main>
+<script>
+const URL_UNDANGAN = "https://undangan-flax-omega.vercel.app/";
+const $ = id => document.getElementById(id);
+$("buat").onclick = () => {
+  $("hasil").textContent = "";
+  const daftar = $("nama").value.split("\n").map(n => n.trim()).filter(Boolean);
+  for (const nama of daftar) {
+    const link = URL_UNDANGAN + "?to=" + encodeURIComponent(nama);
+    const pesan = `Kepada Yth. ${nama}\n\nKami mengundang Anda untuk hadir di hari pernikahan kami, Furina & Aether. Detail acara ada di link berikut:\n${link}\n\nTerima kasih.`;
+    const kartu = document.createElement("article");
+    const judul = document.createElement("b");
+    judul.textContent = nama;
+    const teks = document.createElement("small");
+    teks.textContent = link;
+    const salin = document.createElement("button");
+    salin.textContent = "Salin";
+    salin.onclick = async () => {
+      try { await navigator.clipboard.writeText(pesan); salin.textContent = "Tersalin ✓"; }
+      catch { prompt("Salin pesan ini:", pesan); }
+    };
+    const wa = document.createElement("a");
+    wa.textContent = "Kirim WhatsApp";
+    wa.href = "https://wa.me/?text=" + encodeURIComponent(pesan);
+    wa.target = "_blank";
+    wa.rel = "noopener";
+    kartu.append(judul, teks, salin, wa);
+    $("hasil").append(kartu);
+  }
+};
+</script>
+</body>
+</html>
